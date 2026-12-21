@@ -1,6 +1,7 @@
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import { sendOrderConfirmation } from "../utils/sendEmail.js";
+import { rememberShipping } from "./customerAuthController.js";
 
 // POST /api/orders — Create new order
 export const createOrder = async (req, res, next) => {
@@ -67,7 +68,11 @@ export const createOrder = async (req, res, next) => {
             paymentMethod,
             paymentStatus: paymentMethod === "cod" ? "pending" : "pending",
             orderStatus: "placed",
+            ...(req.customer && { customer: req.customer._id }),
         });
+
+        // Logged-in customer: pre-fill these details next time (non-blocking)
+        if (req.customer) rememberShipping(req.customer, shipping);
 
         // Send confirmation email (non-blocking)
         sendOrderConfirmation(order);

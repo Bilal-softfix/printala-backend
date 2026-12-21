@@ -70,6 +70,9 @@ const orderSchema = new mongoose.Schema(
             default: "placed",
         },
         trackingNumber: String,
+        // Set when a logged-in customer orders, or when they later verify the
+        // phone a guest order was placed with.
+        customer: { type: mongoose.Schema.Types.ObjectId, ref: "Customer" },
         notes: String,
     },
     {
@@ -89,6 +92,8 @@ orderSchema.pre("save", async function (next) {
 // orderSchema.index({ orderNumber: 1 });
 orderSchema.index({ "shipping.email": 1 });
 orderSchema.index({ orderStatus: 1 });
+orderSchema.index({ customer: 1, createdAt: -1 });
+orderSchema.index({ "shipping.phone": 1 });
 
 const Order = mongoose.model("Order", orderSchema);
 export default Order;

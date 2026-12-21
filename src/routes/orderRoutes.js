@@ -1,12 +1,7 @@
 import { Router } from "express";
 import { body } from "express-validator";
-import {
-    createOrder,
-    getOrderByNumber,
-    trackOrder,
-    getAllOrders,
-    updateOrderStatus,
-} from "../controllers/orderController.js";
+import { createOrder, trackOrder } from "../controllers/orderController.js";
+import { optionalCustomer } from "../middleware/customerAuth.js";
 
 const router = Router();
 
@@ -48,12 +43,11 @@ const orderValidation = [
 ];
 
 // Public routes
-router.post("/", orderValidation, createOrder);
+router.post("/", optionalCustomer, orderValidation, createOrder);
 router.get("/track/:orderNumber", trackOrder);
-router.get("/:orderNumber", getOrderByNumber);
 
-// Admin routes
-router.get("/", getAllOrders);
-router.put("/:id/status", updateOrderStatus);
+// Listing orders, full order details and status changes are admin-only and live
+// under /api/admin/orders (behind `protect`). They used to be exposed here
+// without auth, leaking every customer's name, phone and address.
 
 export default router;

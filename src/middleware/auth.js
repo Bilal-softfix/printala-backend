@@ -28,6 +28,14 @@ export const protect = async (req, res, next) => {
         // Verify token
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+        // Storefront customer sessions must never open admin routes.
+        if (decoded.aud) {
+            return res.status(401).json({
+                success: false,
+                message: "Admin login required.",
+            });
+        }
+
         // Check if admin still exists
         const admin = await Admin.findById(decoded.id);
         if (!admin) {
