@@ -21,6 +21,7 @@ import orderRoutes from "./src/routes/orderRoutes.js";
 // import paymentRoutes from "./src/routes/paymentRoutes.js";
 import contactRoutes from "./src/routes/contactRoutes.js";
 import newsletterRoutes from "./src/routes/newsletterRoutes.js";
+import customerAuthRoutes from "./src/routes/customerAuthRoutes.js";
 
 // ES module fix for __dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -78,6 +79,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/auth", customerAuthRoutes);
 
 // ─── Health Check Route ───
 app.get("/api/health", (req, res) => {
